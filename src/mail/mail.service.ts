@@ -51,12 +51,17 @@ export class MailService {
         verificationUrl,
       });
 
-      await this.transporter.sendMail({
+      const result = await this.transporter.sendMail({
         from: this.defaultFrom,
         to,
         subject: 'Verificación de Correo Electrónico',
         html,
       });
+
+      if (result?.error) {
+        this.logger.error(`Error de Resend al enviar correo de verificación: ${JSON.stringify(result.error)}`);
+        throw new Error('No se pudo enviar el correo de verificación');
+      }
 
       this.logger.log(`Correo de verificación enviado a ${to}`);
     } catch (error) {
@@ -72,12 +77,17 @@ export class MailService {
         resetUrl,
       });
 
-      await this.transporter.sendMail({
+      const result = await this.transporter.sendMail({
         from: this.defaultFrom,
         to,
         subject: 'Restablecimiento de Contraseña',
         html,
       });
+
+      if (result?.error) {
+        this.logger.error(`Error de Resend al enviar correo de restablecimiento: ${JSON.stringify(result.error)}`);
+        throw new Error('No se pudo enviar el correo de restablecimiento de contraseña');
+      }
 
       this.logger.log(`Correo de restablecimiento enviado a ${to}`);
     } catch (error) {
@@ -88,12 +98,18 @@ export class MailService {
 
   async sendCustomEmail(to: string, subject: string, html: string) {
     try {
-      await this.transporter.sendMail({
+      const result = await this.transporter.sendMail({
         from: this.defaultFrom,
         to,
         subject,
         html,
       });
+
+      if (result?.error) {
+        this.logger.error(`Error de Resend al enviar correo personalizado: ${JSON.stringify(result.error)}`);
+        throw new Error('No se pudo enviar el correo');
+      }
+
       this.logger.log(`Correo personalizado enviado a ${to}`);
     } catch (error) {
       this.logger.error('Error al enviar correo personalizado:', error);
